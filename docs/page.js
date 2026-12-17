@@ -158,8 +158,8 @@ function drawCalculator() {
   const limit = breakEven(rate);
   let verdict;
   if (ranked[0] === "full_prompt") verdict = `Skip search. A full prompt is cheapest up to about ${compact(Number(limit.toPrecision(2)))} tokens at this pace.`;
-  else if (ranked[0] === "agent_search") verdict = size > 3e6 ? "Agent search is cheapest here, and it was more accurate than RAG at 5M." : "Agent search is cheapest here.";
-  else verdict = "RAG is cheapest here, but it got fewer answers right than agent search at 5M and 50M.";
+  else if (ranked[0] === "agent_search") verdict = size > 3e6 ? "Agent search is cheapest here, and it was more accurate than keyword RAG at 5M." : "Agent search is cheapest here.";
+  else verdict = "Keyword RAG is cheapest here, but it got fewer answers right than agent search at 5M and 50M.";
   byId("verdict").textContent = verdict;
   const widest = Math.max(...Object.values(costs));
   byId("bars").replaceChildren(...ranked.map((name) => {

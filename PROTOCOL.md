@@ -69,3 +69,5 @@ a 3-point difference, so it produces no published claim.
 - 2026-12-16, after the 5-million-token test: Claude Sonnet 5.5 was chosen as the second grader. It also wrote the answers,
   for both approaches.
 - 2026-12-16, after publishing: the author reviewed a sample of the grades. No grades were changed.
+- 2026-12-16, after publishing: results were split by question type, which was not planned. Most of agent search's lead came from
+  the benchmark's "semantic" questions, so the findings now say so and name keyword RAG.

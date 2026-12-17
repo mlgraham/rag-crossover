@@ -17,9 +17,19 @@ Each cell shows the share correct, the average cost per question and the median 
 - **Small collections:** a full prompt is cheapest when questions come often. At 5 an hour, that holds up to about
   140,000 tokens. This is a cost estimate: the 50-question pilot was too small to separate the approaches on accuracy.
   When questions are rare, agent search is cheaper.
-- **Larger ones, up to about 5M tokens:** agent search cost no more than RAG, and was more accurate at 5M.
-- **At 50M:** RAG cost about a quarter less and was about four times as fast, but got fewer answers right.
-- Agent search's lead came from questions answered by one document. On the 79 that needed several, the two were about even
+- **Larger ones, up to about 5M tokens:** agent search cost no more than keyword RAG, and was more accurate at 5M.
+- **At 50M:** keyword RAG cost about a quarter less and was about four times as fast, but got fewer answers right.
+- **Most of the lead came from questions worded differently from the documents.** The benchmark calls these "semantic" and
+  wrote them with little keyword overlap, which is a known weak spot of keyword search. I made this split after the runs.
+
+  | Questions | Agent search, 5M | Keyword RAG, 5M | Agent search, 50M | Keyword RAG, 50M |
+  |---|---|---|---|---|
+  | 96 semantic | 88 right | 70 right | 82 right | 59 right |
+  | Other 300 | 278 right | 277 right | 265 right | 260 right |
+
+  The gap on semantic questions holds with second grades (p = 0.003 at 5M, p < 0.001 at 50M). The gap on the others isn't
+  significant at either size.
+- The lead also came from questions answered by one document. On the 79 that needed several, the two were about even
   (61 and 60 right at 5M, 50 and 51 at 50M).
 - With second grades, agent search still led 33 to 12 at 5M and 47 to 20 at 50M where only one was right.
 - Without the 50 questions also used in the pilot, agent search still led 320 to 304 of 346 at 5M (p = 0.026) and 305 to
@@ -44,7 +54,7 @@ Claude Sonnet 5.5 answered every question. Claude Opus 5.5 graded the answers wi
 - An AI model did the grading, and I reviewed a sample of the grades. A second model, Claude Sonnet 5.5, regraded every 5M and 50M question where the two approaches got different grades. Both sets of grades are published.
 - The documents are synthetic. Real ones are messier.
 - Only one answering model was tested. Others may differ.
-- A stronger RAG setup could do better. Hybrid RAG used small open models and found no more of the needed documents than
+- The 5M and 50M results are for keyword RAG only. RAG with strong vector search might close much of the gap. Hybrid RAG used small open models and found no more of the needed documents than
   keyword search on practice questions.
 - The search tool for the agent is a plain text search that scans every document, which accounts for part of its wait at
   50M.

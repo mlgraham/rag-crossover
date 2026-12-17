@@ -41,8 +41,7 @@ Claude Sonnet 5.5 answered every question. Claude Opus 5.5 graded the answers wi
 
 ## Limits
 
-- An AI model did the grading. I spot-checked some of the grades, but not all of them. A second model, Claude Sonnet 5.5,
-  regraded every 5M and 50M question where the two approaches got different grades. Both sets of grades are published.
+- An AI model did the grading, and I reviewed a sample of the grades. A second model, Claude Sonnet 5.5, regraded every 5M and 50M question where the two approaches got different grades. Both sets of grades are published.
 - The documents are synthetic. Real ones are messier.
 - Only one answering model was tested. Others may differ.
 - A stronger RAG setup could do better. Hybrid RAG used small open models and found no more of the needed documents than

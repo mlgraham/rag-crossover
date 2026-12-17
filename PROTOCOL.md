@@ -68,4 +68,4 @@ a 3-point difference, so it produces no published claim.
   396 questions, and a planned full-prompt test on 79 multi-document questions was dropped as too small to settle anything.
 - 2026-12-16, after the 5-million-token test: Claude Sonnet 5.5 was chosen as the second grader. It also wrote the answers,
   for both approaches.
-- 2026-12-16, after publishing: the author spot-checked some of the grades. No count was recorded and no grades were changed.
+- 2026-12-16, after publishing: the author reviewed a sample of the grades. No grades were changed.

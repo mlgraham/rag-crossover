@@ -1,0 +1,70 @@
+# Protocol
+
+Draft of 2026-12-16, before any paid run. Once a run starts, changes go in a dated list at the end.
+
+## Question
+
+At each collection size and traffic level, which approach is cheapest among those about as accurate as the best?
+
+## Collections
+
+- Questions are put in groups. Each group's gold documents fill at most half of the smallest
+  collection, which is enough to keep every question.
+- A collection is a group's gold documents plus randomly chosen others, up to the target size. For one group, a
+  larger collection contains all of a smaller one, so only size changes.
+- Document order is shuffled, so the position of a gold document says nothing.
+- Other documents may also help answer a question. That makes larger collections slightly easier, for every approach.
+- High-level questions are left out: they describe the whole company, so their answer depends on the collection.
+
+## Questions
+
+A fixed 20% of questions (`dev`) are for tuning. Results use only the rest (`test`), in the benchmark's own mix of types.
+
+## Fairness
+
+- All approaches share one instruction, one model, one effort level and one answer format.
+- Refusals, cut-off answers and empty answers count as wrong.
+- There is no automatic switch to another model.
+
+## Grading
+
+Claude Opus 5.5 grades each answer against the benchmark's reference answer and facts, without seeing which approach
+wrote it. No person checks the grades, and every published result must say so.
+
+## Decision rule
+
+- Accuracy is the share of correct answers. Approaches are compared on the same questions.
+- The gap to the most accurate approach gets a 90% bootstrap range. **Close enough** means the whole range is within
+  3 points. **Worse** means the whole range is beyond 3 points. Anything else is **unclear**.
+- The winner is the cheapest approach that is close enough. If a cheaper one is unclear, the result is not settled.
+- The range does not allow for questions in one group sharing documents, or for picking the best approach from the
+  same data.
+
+## Cost
+
+Costs use the dated price file named in the experiment. For `full_prompt`, cost depends on traffic: questions are
+assumed to arrive at random and the cheapest of no cache, a 5-minute cache or a 1-hour cache is used. Building and
+hosting a search index is not included, which favors `keyword_rag` and `hybrid_rag`.
+
+## Pilot
+
+50 questions, one model, three sizes. It checks the harness and replaces the cost guesses. It is too small to settle
+a 3-point difference, so it produces no published claim.
+
+## Changes
+
+- 2026-12-16, before any run: collections are sized with a measured 2.46 characters per token. The smallest went from
+  50,000 to 100,000 tokens, because some questions' documents nearly filled the smaller one.
+- 2026-12-16, after the pilot: two approaches with identical scores were reported as settled. The low end of the gap is
+  now never closer to zero than 3 divided by the number of questions, so a tie on 50 questions is unclear.
+- 2026-12-16, before the main tests: hybrid search was dropped. On tuning questions, without any model calls, it found no
+  more of the needed documents than keyword search at 20 excerpts. Keyword RAG uses 20 excerpts: on 94 tuning questions at
+  5 million tokens, 5, 10 and 20 excerpts gave 70%, 80% and 83% correct.
+- 2026-12-16, before the main tests: they use all 396 test questions. Results are also reported without the 50 used in the
+  pilot.
+- 2026-12-16, during the 5-million-token test: the planned hand check of 30 answers was dropped. Instead, a second model
+  regrades every answer where the two approaches got different grades, and both sets of results are reported.
+- 2026-12-16, with 219 questions answered by both approaches at 5 million tokens: the 50-million-token test was set to all
+  396 questions, and a planned full-prompt test on 79 multi-document questions was dropped as too small to settle anything.
+- 2026-12-16, after the 5-million-token test: Claude Sonnet 5.5 was chosen as the second grader. It also wrote the answers,
+  for both approaches.

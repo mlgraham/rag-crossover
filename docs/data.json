@@ -1,0 +1,273 @@
+{
+ "cells": [
+  {
+   "size": 100000,
+   "approach": "agent_search",
+   "questions": 50,
+   "correct": 48,
+   "accuracy": 0.96,
+   "accuracy_low": 0.8653966212204532,
+   "accuracy_high": 0.9889613473391734,
+   "correct_second_grader": 48,
+   "cost_usd": 0.023580972,
+   "median_seconds": 7.324999999999999,
+   "mean_output_tokens": 722.22
+  },
+  {
+   "size": 100000,
+   "approach": "full_prompt",
+   "questions": 50,
+   "correct": 48,
+   "accuracy": 0.96,
+   "accuracy_low": 0.8653966212204532,
+   "accuracy_high": 0.9889613473391734,
+   "correct_second_grader": 48,
+   "cost_usd": 0.043379084,
+   "median_seconds": 3.565,
+   "mean_output_tokens": 534.58
+  },
+  {
+   "size": 100000,
+   "approach": "hybrid_rag",
+   "questions": 50,
+   "correct": 44,
+   "accuracy": 0.88,
+   "accuracy_low": 0.7619492111337642,
+   "accuracy_high": 0.9438247628937535,
+   "correct_second_grader": 44,
+   "cost_usd": 0.03211764,
+   "median_seconds": 5.675,
+   "mean_output_tokens": 422.68
+  },
+  {
+   "size": 100000,
+   "approach": "keyword_rag",
+   "questions": 50,
+   "correct": 46,
+   "accuracy": 0.92,
+   "accuracy_low": 0.811614974549363,
+   "accuracy_high": 0.9684509967442093,
+   "correct_second_grader": 46,
+   "cost_usd": 0.0320346,
+   "median_seconds": 2.9699999999999998,
+   "mean_output_tokens": 427.76
+  },
+  {
+   "size": 200000,
+   "approach": "agent_search",
+   "questions": 50,
+   "correct": 45,
+   "accuracy": 0.9,
+   "accuracy_low": 0.7863950966521162,
+   "accuracy_high": 0.9565248760084288,
+   "correct_second_grader": 45,
+   "cost_usd": 0.02327427,
+   "median_seconds": 6.52,
+   "mean_output_tokens": 698.9
+  },
+  {
+   "size": 200000,
+   "approach": "full_prompt",
+   "questions": 50,
+   "correct": 48,
+   "accuracy": 0.96,
+   "accuracy_low": 0.8653966212204532,
+   "accuracy_high": 0.9889613473391734,
+   "correct_second_grader": 48,
+   "cost_usd": 0.082405572,
+   "median_seconds": 4.630000000000001,
+   "mean_output_tokens": 530.22
+  },
+  {
+   "size": 200000,
+   "approach": "hybrid_rag",
+   "questions": 50,
+   "correct": 43,
+   "accuracy": 0.86,
+   "accuracy_low": 0.7381354280147191,
+   "accuracy_high": 0.9304925473797714,
+   "correct_second_grader": 43,
+   "cost_usd": 0.03225028,
+   "median_seconds": 5.06,
+   "mean_output_tokens": 426.58
+  },
+  {
+   "size": 200000,
+   "approach": "keyword_rag",
+   "questions": 50,
+   "correct": 46,
+   "accuracy": 0.92,
+   "accuracy_low": 0.811614974549363,
+   "accuracy_high": 0.9684509967442093,
+   "correct_second_grader": 46,
+   "cost_usd": 0.03249672,
+   "median_seconds": 3.01,
+   "mean_output_tokens": 446.86
+  },
+  {
+   "size": 500000,
+   "approach": "agent_search",
+   "questions": 50,
+   "correct": 47,
+   "accuracy": 0.94,
+   "accuracy_low": 0.8378265662912299,
+   "accuracy_high": 0.9793854036353695,
+   "correct_second_grader": 47,
+   "cost_usd": 0.025245184,
+   "median_seconds": 7.115,
+   "mean_output_tokens": 710
+  },
+  {
+   "size": 500000,
+   "approach": "full_prompt",
+   "questions": 50,
+   "correct": 48,
+   "accuracy": 0.96,
+   "accuracy_low": 0.8653966212204532,
+   "accuracy_high": 0.9889613473391734,
+   "correct_second_grader": 48,
+   "cost_usd": 0.199074834,
+   "median_seconds": 7.53,
+   "mean_output_tokens": 510.96
+  },
+  {
+   "size": 500000,
+   "approach": "hybrid_rag",
+   "questions": 50,
+   "correct": 43,
+   "accuracy": 0.86,
+   "accuracy_low": 0.7381354280147191,
+   "accuracy_high": 0.9304925473797714,
+   "correct_second_grader": 43,
+   "cost_usd": 0.03235144,
+   "median_seconds": 5.095,
+   "mean_output_tokens": 417.46
+  },
+  {
+   "size": 500000,
+   "approach": "keyword_rag",
+   "questions": 50,
+   "correct": 45,
+   "accuracy": 0.9,
+   "accuracy_low": 0.7863950966521162,
+   "accuracy_high": 0.9565248760084288,
+   "correct_second_grader": 45,
+   "cost_usd": 0.03245664,
+   "median_seconds": 2.51,
+   "mean_output_tokens": 429.46
+  },
+  {
+   "size": 5000000,
+   "approach": "agent_search",
+   "questions": 396,
+   "correct": 366,
+   "accuracy": 0.9242424242424242,
+   "accuracy_low": 0.8939111603349736,
+   "accuracy_high": 0.9464216114426501,
+   "correct_second_grader": 369,
+   "cost_usd": 0.031763775,
+   "median_seconds": 8.43,
+   "mean_output_tokens": 835.9090909090909
+  },
+  {
+   "size": 5000000,
+   "approach": "keyword_rag",
+   "questions": 396,
+   "correct": 347,
+   "accuracy": 0.8762626262626263,
+   "accuracy_low": 0.8401697504035123,
+   "accuracy_high": 0.9051253864706899,
+   "correct_second_grader": 348,
+   "cost_usd": 0.03268907070707071,
+   "median_seconds": 3.335,
+   "mean_output_tokens": 468.469696969697
+  },
+  {
+   "size": 50000000,
+   "approach": "agent_search",
+   "questions": 396,
+   "correct": 347,
+   "accuracy": 0.8762626262626263,
+   "accuracy_low": 0.8401697504035123,
+   "accuracy_high": 0.9051253864706899,
+   "correct_second_grader": 347,
+   "cost_usd": 0.044525858585858585,
+   "median_seconds": 16.575,
+   "mean_output_tokens": 1031.7777777777778
+  },
+  {
+   "size": 50000000,
+   "approach": "keyword_rag",
+   "questions": 396,
+   "correct": 319,
+   "accuracy": 0.8055555555555556,
+   "accuracy_low": 0.7637155364279815,
+   "accuracy_high": 0.8415241384832833,
+   "correct_second_grader": 320,
+   "cost_usd": 0.03313419191919192,
+   "median_seconds": 4.029999999999999,
+   "mean_output_tokens": 512.7121212121212
+  }
+ ],
+ "prices": {
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "input": 2.0,
+  "output": 10.0,
+  "cache_write_5m": 2.5,
+  "cache_write_1h": 4.0,
+  "cache_read": 0.1
+ },
+ "agent_vs_keyword": [
+  {
+   "size": 100000,
+   "questions": 50,
+   "agent_search_only": 3,
+   "keyword_rag_only": 1,
+   "p_value": 0.625
+  },
+  {
+   "size": 200000,
+   "questions": 50,
+   "agent_search_only": 1,
+   "keyword_rag_only": 2,
+   "p_value": 1.0
+  },
+  {
+   "size": 500000,
+   "questions": 50,
+   "agent_search_only": 2,
+   "keyword_rag_only": 0,
+   "p_value": 0.5
+  },
+  {
+   "size": 5000000,
+   "questions": 396,
+   "agent_search_only": 36,
+   "keyword_rag_only": 17,
+   "p_value": 0.012660335802414213
+  },
+  {
+   "size": 50000000,
+   "questions": 396,
+   "agent_search_only": 51,
+   "keyword_rag_only": 23,
+   "p_value": 0.0015162236642818612
+  }
+ ],
+ "agent_vs_keyword_second_grader": [
+  {
+   "size": 5000000,
+   "questions": 396,
+   "agent_search_only": 33,
+   "keyword_rag_only": 12,
+   "p_value": 0.0024589003220967243
+  },
+  {
+   "size": 50000000,
+   "questions": 396,
+   "agent_search_only": 47,
+   "keyword_rag_only": 20,
+   "p_value": 0.0013071686857636005
+  }
+ ]
+}

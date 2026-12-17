@@ -1,0 +1,24 @@
+# Tuning: keyword RAG with 5 excerpts, on questions that never count toward results.
+name = "tune-5"
+seed = 20261216
+split = "dev"
+questions = 94
+sizes = [5_000_000]
+approaches = ["keyword_rag"]
+model = "claude-sonnet-5-5"
+judge = "claude-opus-5-5"
+effort = "medium"
+prices = "2026-12-16"
+max_gold_share = 0.5
+excerpts = 5
+
+# Planning guesses, used only for the cost estimate. Replace with measured values after the pilot.
+[assumptions]
+chars_per_token = 2.46  # measured 2026-12-16
+answer_tokens = 900
+retrieved_tokens = 14_000
+agent_new_tokens = 30_000
+agent_reread_tokens = 90_000
+agent_output_tokens = 2_500
+judge_input_tokens = 1_800
+judge_output_tokens = 700

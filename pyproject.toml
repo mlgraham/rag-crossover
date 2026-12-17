@@ -1,0 +1,29 @@
+[project]
+name = "rag-crossover"
+version = "0.1.0"
+description = "At what collection size and traffic does RAG beat agent search or putting everything in the prompt?"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["anthropic>=1,<2"]
+
+[project.optional-dependencies]
+hybrid = [
+    "fastembed>=0.5",
+    "numpy>=1.26",
+    # Newer releases have no build for Intel Macs.
+    "onnxruntime<1.24; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
+dev = ["pytest>=8"]
+
+[project.scripts]
+rag-crossover = "rag_crossover.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+required-environments = ["sys_platform == 'darwin' and platform_machine == 'x86_64'"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

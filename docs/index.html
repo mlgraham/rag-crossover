@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When is RAG worth it?</title>
+<meta name="description" content="I compared RAG, agent search and long prompts on up to 50 million tokens of company documents. See accuracy, cost and where each one makes sense.">
+<meta property="og:title" content="When is RAG worth it?">
+<meta property="og:description" content="RAG, agent search and long prompts compared on up to 50 million tokens of company documents.">
+<meta property="og:url" content="https://mlgraham.com/rag-crossover/">
+<meta property="og:image" content="https://mlgraham.com/rag-crossover/preview.png">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mlgraham.com/rag-crossover/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="byline"><a href="https://mlgraham.com">Michael Graham</a>, December 2026</p>
+  <h1>When is RAG worth it?</h1>
+  <p class="intro">At a bigger scale than you might think. In my tests, letting the model search for itself was more accurate than RAG at 5 million and 50 million tokens of company documents.</p>
+  <ul class="answers">
+    <li><strong>Small collections:</strong> skip search and put everything in the prompt, especially if questions come often. At 5 an hour, that's cheapest up to about 140,000 tokens, or 280 pages.</li>
+    <li><strong>Up to about 5 million tokens:</strong> let the model search. It cost no more than RAG, and at 5 million it got 92% right to RAG's 88%.</li>
+    <li><strong>Around 50 million:</strong> RAG cost about a quarter less and answered in 4 seconds instead of 17, but got 81% right to agent search's 88%.</li>
+  </ul>
+  <p>So RAG is worth it when speed or cost at large scale matters more than a few extra right answers.</p>
+</header>
+<main>
+  <section>
+    <h2>How often each one was right</h2>
+    <p>Share of questions answered correctly, by how much text there was to search.</p>
+    <div class="legend" data-legend></div>
+    <div class="chart" id="accuracy"></div>
+    <p>Agent search's lead came from questions answered by a single document. When an answer needed several documents, the two were about even.</p>
+    <p class="note">Lines show the 95% range. Sizes up to 500K used 50 questions, which is too few to separate the approaches. 5M and 50M used 396. A full prompt can't hold 5M tokens.</p>
+  </section>
+
+  <section>
+    <h2>Find your crossover</h2>
+    <p>For small collections, the choice is between sending everything each time and letting the model search. Frequent questions keep the prompt cached, which makes sending everything much cheaper.</p>
+    <div class="controls">
+      <label for="size"><span>Size of your documents</span><output id="size-out" for="size"></output></label>
+      <input type="range" id="size" min="4" max="7.7" step="0.02" value="5">
+      <label for="rate"><span>Questions per hour</span><output id="rate-out" for="rate"></output></label>
+      <input type="range" id="rate" min="-1" max="2" step="0.02" value="0.7">
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div id="bars"></div>
+    <div class="chart" id="boundary"></div>
+    <p class="note">The line is where a full prompt and agent search cost the same. These are estimates at Claude Sonnet 5.5 prices. Search costs below 100K tokens weren't measured, so I assume they match 100K. A page of text is roughly 500 tokens.</p>
+  </section>
+
+  <section>
+    <h2>Cost per question</h2>
+    <p>In US cents. The full prompt uses your questions-per-hour setting above. The others don't depend on it.</p>
+    <div class="legend" data-legend></div>
+    <div class="chart" id="cost"></div>
+  </section>
+
+  <section>
+    <h2>Time to answer</h2>
+    <p>Median seconds. Part of agent search's wait at 50M is my simple search tool, which scans every document.</p>
+    <div class="legend" data-legend></div>
+    <div class="chart" id="seconds"></div>
+  </section>
+
+  <section>
+    <h2>What I compared</h2>
+    <dl>
+      <dt>Full prompt</dt><dd>Every document goes in the prompt and is cached between questions.</dd>
+      <dt>Agent search</dt><dd>The model searches and reads documents until it can answer.</dd>
+      <dt>Keyword RAG</dt><dd>One keyword search, then an answer from the 20 best excerpts.</dd>
+    </dl>
+    <p>I also tried RAG with vector search and reranking. With the small open models I used, it found no more of the needed documents than keyword search on practice questions, so I left it out of the larger tests.</p>
+  </section>
+
+  <section>
+    <h2>Limits</h2>
+    <ul>
+      <li>An AI model did the grading, and no person checked the grades. A second model regraded every 5M and 50M question where the two approaches got different grades, and agent search still led at both sizes.</li>
+      <li>The documents are synthetic. Real ones are messier.</li>
+      <li>One model answered every question: Claude Sonnet 5.5. Others may differ.</li>
+      <li>A stronger RAG setup could do better than this one.</li>
+      <li>Costs leave out building and hosting a search index, which favors RAG.</li>
+      <li>I tuned RAG on separate practice questions. I didn't tune agent search.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Data</h2>
+    <div class="scroll"><table id="table"></table></div>
+    <ul class="downloads">
+      <li><a href="summary.csv" download>Summary by size (CSV)</a></li>
+      <li><a href="answers.csv" download>Every graded answer (CSV)</a></li>
+      <li><a href="https://github.com/mlgraham/rag-crossover">Code, method and full answers on GitHub</a></li>
+    </ul>
+    <p class="note">Documents and questions come from <a href="https://github.com/onyx-dot-app/EnterpriseRAG-Bench">EnterpriseRAG-Bench</a> (MIT).</p>
+  </section>
+</main>
+</div>
+<div id="tip" role="status" hidden></div>
+<script src="page.js"></script>
+</body>
+</html>

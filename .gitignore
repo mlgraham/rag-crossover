@@ -1,0 +1,11 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+*.local.md
+# Downloaded documents, indexes and raw results
+/data/
+/runs/

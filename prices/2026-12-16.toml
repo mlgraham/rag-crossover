@@ -1,0 +1,18 @@
+# US dollars per million tokens, read from the vendor's page on the date in the file name.
+# Never edit an old file: add a new dated one, so past results keep the prices they used.
+
+[claude-sonnet-5-5]
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+input = 2.00
+output = 10.00
+cache_write_5m = 2.50
+cache_write_1h = 4.00
+cache_read = 0.10
+
+[claude-opus-5-5]
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+input = 4.00
+output = 20.00
+cache_write_5m = 5.00
+cache_write_1h = 8.00
+cache_read = 0.20

@@ -22,6 +22,10 @@ Each cell shows the share correct, the average cost per question and the median 
 - Agent search's lead came from questions answered by one document. On the 79 that needed several, the two were about even
   (61 and 60 right at 5M, 50 and 51 at 50M).
 - With second grades, agent search still led 33 to 12 at 5M and 47 to 20 at 50M where only one was right.
+- Without the 50 questions also used in the pilot, agent search still led 320 to 304 of 346 at 5M (p = 0.026) and 305 to
+  283 at 50M (p = 0.007).
+- By the decision rule, agent search wins at both sizes. At 50M, RAG was cheaper but trailed by 7 points (90% range 3.5
+  to 10.6), which is past the 3-point limit for "close enough".
 
 ## What it compares
 
@@ -37,8 +41,8 @@ Claude Sonnet 5.5 answered every question. Claude Opus 5.5 graded the answers wi
 
 ## Limits
 
-- No person checked the grades. A second model, Claude Sonnet 5.5, regraded every 5M and 50M question where the two
-  approaches got different grades. Both sets of grades are published.
+- An AI model did the grading. I spot-checked some of the grades, but not all of them. A second model, Claude Sonnet 5.5,
+  regraded every 5M and 50M question where the two approaches got different grades. Both sets of grades are published.
 - The documents are synthetic. Real ones are messier.
 - Only one answering model was tested. Others may differ.
 - A stronger RAG setup could do better. Hybrid RAG used small open models and found no more of the needed documents than

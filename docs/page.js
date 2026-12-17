@@ -8,7 +8,7 @@ const byId = (id) => document.getElementById(id);
 const percent = (share) => `${Math.round(share * 100)}%`;
 const cents = (dollars) => `${(dollars * 100).toFixed(dollars < 0.1 ? 1 : 0)}¢`;
 const money = (dollars) => (dollars < 1 ? cents(dollars) : `$${dollars.toFixed(2)}`);
-const compact = (tokens) => (tokens >= 1e6 ? `${+(tokens / 1e6).toPrecision(2)}M` : `${+(tokens / 1e3).toPrecision(2)}K`);
+const compact = (tokens) => (tokens >= 999_500 ? `${+(tokens / 1e6).toPrecision(tokens < 1e7 ? 3 : 2)}M` : `${+(tokens / 1e3).toPrecision(tokens < 1e5 ? 2 : 3)}K`);
 let data;
 
 // Same model as costs.py: questions arrive at random, and the cheapest caching choice is used.
@@ -143,6 +143,7 @@ function drawBoundary() {
   const dot = element(svg, "circle", { cx: x(here), cy: y(rateNow()), r: 7, style: "fill:var(--link);stroke:var(--page)", "stroke-width": 2 });
   tooltip(dot, `Your settings\n${compact(sizeNow())} tokens, ${rateText()} an hour`);
   dot.style.display = sizeNow() > CONTEXT_LIMIT ? "none" : "";
+  byId("boundary-off").hidden = sizeNow() <= CONTEXT_LIMIT;
 }
 
 const rateText = () => { const rate = rateNow(); return rate < 1 ? rate.toFixed(1) : String(Math.round(rate * (rate < 10 ? 10 : 1)) / (rate < 10 ? 10 : 1)); };
@@ -156,9 +157,9 @@ function drawCalculator() {
   const ranked = Object.keys(costs).sort((one, other) => costs[one] - costs[other]);
   const limit = breakEven(rate);
   let verdict;
-  if (ranked[0] === "full_prompt") verdict = `Skip search. A full prompt is cheapest up to about ${compact(limit)} tokens at this pace.`;
+  if (ranked[0] === "full_prompt") verdict = `Skip search. A full prompt is cheapest up to about ${compact(Number(limit.toPrecision(2)))} tokens at this pace.`;
   else if (ranked[0] === "agent_search") verdict = size > 3e6 ? "Agent search is cheapest here, and it was more accurate than RAG at 5M." : "Agent search is cheapest here.";
-  else verdict = "RAG is cheapest here, but it got fewer answers right than agent search.";
+  else verdict = "RAG is cheapest here, but it got fewer answers right than agent search at 5M and 50M.";
   byId("verdict").textContent = verdict;
   const widest = Math.max(...Object.values(costs));
   byId("bars").replaceChildren(...ranked.map((name) => {
@@ -213,7 +214,7 @@ function drawTable() {
   }
   const note = document.createElement("p");
   note.className = "note";
-  note.textContent = "*Average per question as billed during the test. Full-prompt questions ran back to back, which kept the cache warm.";
+  note.textContent = "*Average per question as billed during the test. Full-prompt costs are higher here than in the calculator because the 50 questions were split across six collections, and each had to be loaded into the cache.";
   table.parentElement.after(note);
 }
 

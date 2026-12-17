@@ -16,7 +16,8 @@ Each cell shows the share correct, the average cost per question and the median 
 
 - **Small collections:** a full prompt is cheapest when questions come often. At 5 an hour, that holds up to about
   140,000 tokens. This is a cost estimate: the 50-question pilot was too small to separate the approaches on accuracy.
-- **Up to about 5M tokens:** agent search cost no more than RAG, and was more accurate at 5M.
+  When questions are rare, agent search is cheaper.
+- **Larger ones, up to about 5M tokens:** agent search cost no more than RAG, and was more accurate at 5M.
 - **At 50M:** RAG cost about a quarter less and was about four times as fast, but got fewer answers right.
 - Agent search's lead came from questions answered by one document. On the 79 that needed several, the two were about even
   (61 and 60 right at 5M, 50 and 51 at 50M).

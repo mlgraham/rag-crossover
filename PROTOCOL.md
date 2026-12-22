@@ -67,6 +67,11 @@ still leads against RAG with a strong hosted embedding model.
   excerpts. The setup that finds the largest share of needed documents is used at both sizes. If two are within 1 point,
   the one with fewer steps is used. No answers are generated for this, and it is settled before any test question is
   searched.
+  - **Result at 5 million, 2026-12-21:** keyword search found 96.7% of needed documents, vectors alone 99.2%, vectors with
+    reranking 99.5% and vectors merged with keywords and reranked 99.5%. The rule picks vectors alone.
+  - **Added after seeing that result:** those scores are too close to 100% to separate the setups, and reranking could
+    matter more in a larger collection. The same comparison is run on the same 94 tuning questions at 50 million tokens.
+    Its winner, under the same 1-point rule, is used at both sizes, whichever setup that is.
 - **Test:** the same 396 questions and the same collections at 5 million and 50 million tokens. Agent search and keyword
   RAG are not run again.
 - **Main comparison:** agent search against `vector_rag` at each size, with a two-sided sign test and the decision rule
@@ -101,3 +106,5 @@ still leads against RAG with a strong hosted embedding model.
 - 2026-12-16, after publishing: results were split by question type, which was not planned. Most of agent search's lead came from
   the benchmark's "semantic" questions, so the findings now say so and name keyword RAG.
 - 2026-12-21, before any run of it: the vector search test was added.
+- 2026-12-21, after the 5-million setup comparison and before any test question was searched: the setup is chosen at
+  50 million tokens instead, because all three were near 100% at 5 million.

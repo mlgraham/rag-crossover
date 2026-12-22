@@ -73,7 +73,7 @@
     <h2>What I compared</h2>
     <dl>
       <dt>Full prompt</dt><dd>Every document goes in the prompt and is cached between questions.</dd>
-      <dt>Agent search</dt><dd>The model searches and reads documents until it can answer, in up to 20 steps.</dd>
+      <dt>Agent search</dt><dd>The model searches the documents with grep-style patterns and reads them until it can answer, in up to 20 steps. It has no index or vector search.</dd>
       <dt>Vector RAG</dt><dd>One search that merges Voyage AI's voyage-4-large embeddings with keyword search and reranks the results with rerank-3, then an answer from the 20 best excerpts.</dd>
       <dt>Keyword RAG</dt><dd>One keyword search, then an answer from the 20 best excerpts.</dd>
     </dl>

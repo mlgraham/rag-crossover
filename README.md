@@ -49,7 +49,7 @@ How often only one of two approaches got a question right, with p from a two-sid
 | Approach | How it answers |
 |---|---|
 | Full prompt | Every document in the prompt, cached between questions |
-| Agent search | The model searches and reads documents until it can answer |
+| Agent search | The model searches the documents with grep-style patterns and reads them until it can answer, in up to 20 steps. It has no index or vector search |
 | Vector RAG | One search that merges `voyage-4-large` embeddings with BM25 and reranks with `rerank-3`, then an answer from the 20 best excerpts. 5M and 50M only |
 | Keyword RAG | One BM25 search, then an answer from the 20 best excerpts |
 | Hybrid RAG | Like vector RAG, with small open models. Pilot only |

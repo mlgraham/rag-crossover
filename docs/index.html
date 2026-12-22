@@ -23,9 +23,10 @@
   <ul class="answers">
     <li><strong>Small collections:</strong> if questions come often, skip search and put everything in the prompt. At 5 an hour, that's cheapest up to about 140,000 tokens, or 280 pages. If they're rare, let the model search.</li>
     <li><strong>Around 5 million tokens:</strong> either works. Vector RAG got 96% right and agent search 92%, which is too close to call. They cost about the same per question. RAG answered in 4 seconds instead of 8, but agent search needs no index.</li>
-    <li><strong>Around 50 million:</strong> use vector RAG. It got 90% right to agent search's 88%, also too close to call, but it cost about a quarter less and answered in 5 seconds instead of 17.</li>
+    <li><strong>Around 50 million:</strong> it depends on volume and speed. Vector RAG got 90% right to agent search's 88%, too close to call. It answered in 5 seconds instead of 17 and cost about 1¢ less per question. At 100 questions a day that saves about $30 a month, which may not cover maintaining an index. At thousands a day, it probably does.</li>
   </ul>
-  <p>The quality of the search matters more than the choice between the two. RAG with keyword search alone got 88% and 81% right, and cost about as much as vector RAG.</p>
+  <p><strong>I wouldn't assume an agent needs a vector pipeline.</strong> Start with the prompt, then let the model search. Add an index when speed, volume or measured accuracy justifies maintaining it.</p>
+  <p>The quality of the search matters more than the choice between RAG and agent search. RAG with keyword search alone got 88% and 81% right, and cost about as much as vector RAG.</p>
   <p class="note">Updated December 21, 2026. The first version of this page only tested keyword RAG at these sizes, and said agent search was more accurate. Against vector RAG, that lead is gone.</p>
 </header>
 <main>
@@ -86,6 +87,7 @@
       <li>An AI model did the grading, and I reviewed a sample of the grades. A second model regraded every 5M and 50M question where the approaches got different grades. The order stayed the same at both sizes.</li>
       <li>The documents are synthetic. Real ones are messier.</li>
       <li>One model answered every question: Claude Sonnet 5.5. Others may differ.</li>
+      <li>I didn't test between 500K and 5M tokens, vector RAG below 5M or an agent with vector search as its tool.</li>
       <li>Costs leave out building and hosting a search index, which favors RAG. Embedding the 50M collection would cost under $5 at Voyage's list price.</li>
       <li>I tuned RAG on separate practice questions. I didn't tune agent search, and its search tool only matches text. A better one could help it.</li>
       <li>I added vector RAG five days after the other tests, knowing their results. Its setup and the comparison were published before it ran.</li>

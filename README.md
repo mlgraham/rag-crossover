@@ -30,6 +30,10 @@ How often only one of two approaches got a question right, with p from a two-sid
   When questions are rare, agent search is cheaper.
 - **Vector RAG was at least as accurate as agent search at 5M and 50M.** It got more right at both sizes, but not by enough
   to call it a clear win. It took half the time at 5M and under a third at 50M, where it also cost about a quarter less.
+- **At 50M, the choice depends on volume and speed.** Vector RAG saves about 1¢ per question. At 100 questions a day that's
+  about $30 a month, which may not cover maintaining an index. At thousands a day, it probably does.
+- **I wouldn't assume an agent needs a vector pipeline.** Start with the prompt, then let the model search. Add an index when
+  speed, volume or measured accuracy justifies maintaining it.
 - **Vector RAG clearly beat keyword RAG** at both sizes, for about the same cost.
 - **Keyword RAG struggled with questions worded differently from the documents.** The benchmark calls these "semantic".
 
@@ -38,7 +42,7 @@ How often only one of two approaches got a question right, with p from a two-sid
   | 96 semantic | 94 right | 88 right | 70 right | 82 right | 82 right | 59 right |
   | Other 300 | 285 right | 278 right | 277 right | 276 right | 265 right | 260 right |
 
-- By the decision rule, vector RAG wins at 50M. 5M isn't settled: agent search was slightly cheaper, and its gap to vector
+- By the decision rule, which leaves out the cost of an index, vector RAG wins at 50M. 5M isn't settled: agent search was slightly cheaper, and its gap to vector
   RAG could be inside or outside the 3-point limit for "close enough".
 - **This changes the first version of these results,** published 2026-12-16. It only tested keyword RAG at these sizes and
   found agent search more accurate. Vector RAG was added on 2026-12-21, with its setup and comparison published before it
@@ -66,6 +70,7 @@ Claude Sonnet 5.5 answered every question. Claude Opus 5.5 graded the answers wi
 - Vector RAG ran five days after the other approaches, which can affect its times. They include calls to Voyage AI.
 - The search tool for the agent is a plain text search that scans every document, which accounts for part of its wait at
   50M.
+- Nothing was tested between 500K and 5M tokens. Neither was vector RAG below 5M or an agent with vector search as its tool.
 - Costs leave out building and hosting a search index, which favors RAG. Embedding the 50M collection would cost under $5
   at Voyage's list price.
 - Sizes up to 500K used 50 questions, too few to separate the approaches.

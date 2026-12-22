@@ -7,7 +7,7 @@ import logging
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rag_crossover.approaches import AgentSearch, FullPrompt, Retrieval
 from rag_crossover.config import Experiment
@@ -16,7 +16,10 @@ from rag_crossover.costs import Prices, Usage, cost
 from rag_crossover.grading import grade
 from rag_crossover.models import MAX_OUTPUT_TOKENS, Model
 from rag_crossover.planning import expected_usage
-from rag_crossover.retrieval import Embedder, HybridIndex, KeywordIndex, Reranker
+from rag_crossover.retrieval import Embedder, HybridIndex, KeywordIndex, Reranker, VectorIndex
+
+if TYPE_CHECKING:
+    from rag_crossover.voyage import VoyageClient
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +58,8 @@ def build_approach(
     documents: Sequence[Document],
     local_models: Callable[[], tuple[Embedder, Reranker]],
     excerpts: int,
+    voyage: Callable[[], VoyageClient] | None = None,
+    vector_setup: str = "",
 ) -> FullPrompt | AgentSearch | Retrieval:
     if name == "full_prompt":
         return FullPrompt(model, documents)
@@ -64,6 +69,12 @@ def build_approach(
         return Retrieval(model, KeywordIndex(documents).search, excerpts)
     if name == "hybrid_rag":
         return Retrieval(model, HybridIndex(documents, *local_models()).search, excerpts)
+    if name == "vector_rag":
+        if voyage is None:
+            raise ValueError("vector_rag needs a Voyage client")
+        client = voyage()
+        index = VectorIndex(documents, client, vector_setup)
+        return Retrieval(model, index.search, excerpts, lambda: client.query_cost)
     raise ValueError(f"unknown approach {name}")
 
 
@@ -87,6 +98,7 @@ def run(
     prices: dict[str, Prices],
     ledger: Ledger,
     local_models: Callable[[], tuple[Embedder, Reranker]],
+    voyage: Callable[[], VoyageClient] | None = None,
 ) -> None:
     for size in experiment.sizes:
         for group in groups:
@@ -97,7 +109,9 @@ def run(
                     continue
                 if documents is None:
                     documents = library.get(builder.collection(group, size))
-                approach = build_approach(name, model, documents, local_models, experiment.excerpts)
+                approach = build_approach(
+                    name, model, documents, local_models, experiment.excerpts, voyage, experiment.vector_setup
+                )
                 for question in todo:
                     ledger.reserve(worst_case(name, size, experiment, prices))
                     answer = approach.answer(question)
@@ -109,6 +123,7 @@ def run(
                         "approach": name,
                         "size": size,
                         "excerpts": experiment.excerpts if name.endswith("_rag") else None,
+                        "setup": experiment.vector_setup if name == "vector_rag" else None,
                         "group": group.index,
                         "question_id": question.id,
                         "question_type": question.type,
@@ -119,7 +134,8 @@ def run(
                         "seconds": round(answer.seconds, 2),
                         "gold_seen": len(gold & set(answer.seen_ids)) / len(gold) if gold else None,
                         "usage": asdict(answer.usage),
-                        "answer_cost": cost(answer.usage, prices[experiment.model]),
+                        "search_cost": answer.search_cost,
+                        "answer_cost": cost(answer.usage, prices[experiment.model]) + answer.search_cost,
                         "correct": verdict.correct,
                         "completeness": verdict.completeness,
                         "grader_reason": verdict.reason,

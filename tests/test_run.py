@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import pytest
 
-from rag_crossover.approaches import MAX_AGENT_STEPS, AgentSearch, FullPrompt
+from rag_crossover.approaches import MAX_AGENT_STEPS, AgentSearch, FullPrompt, Retrieval
 from rag_crossover.config import ROOT, load_experiment
 from rag_crossover.corpus import CollectionBuilder, Library
 from rag_crossover.costs import Usage, load_prices
@@ -88,6 +88,35 @@ def test_run_resumes_without_paying_twice(tmp_path):
     reopened = Ledger(ledger.path, 50)
     assert reopened.done == ledger.done and reopened.spent == pytest.approx(ledger.spent)
     assert all(row["gold_seen"] == 1.0 for row in ledger.rows if row["approach"] == "full_prompt")
+
+
+def test_search_fees_count_toward_the_cost_and_the_limit():
+    fees = iter([0.0, 0.002])
+    approach = Retrieval(ScriptedModel(text_reply("A.\nSources: none")), lambda query, limit: [], 20, lambda: next(fees))
+    assert approach.answer(make_question(1)).search_cost == pytest.approx(0.002)
+
+
+def test_vector_rag_runs_with_its_own_search_and_saves_the_fee(tmp_path):
+    from rag_crossover.voyage import VoyageClient
+    from tests.test_voyage import FakeVoyage, httpx2
+
+    experiment = replace(
+        load_experiment(ROOT / "experiments" / "pilot.toml"),
+        sizes=(1_000,), approaches=("vector_rag",), vector_setup="hybrid_rerank",
+    )
+    library = Library(tmp_path / "index.sqlite")
+    library.add(make_document(number) for number in range(50))
+    builder = CollectionBuilder(library.sizes(), 4.0, seed=1)
+    groups = builder.group([make_question(1, (1,))], 500)
+    ledger = Ledger(tmp_path / "runs" / "results.jsonl", 50)
+    client = VoyageClient("key", tmp_path / "v.sqlite", 10**6, httpx2.MockTransport(FakeVoyage()), pause=0)
+    run(
+        experiment, library, builder, groups, ScriptedModel(text_reply("A.\nSources: none")), ScriptedModel(VERDICT),
+        PRICES, ledger, lambda: pytest.fail("not needed"), lambda: client,
+    )
+    (row,) = ledger.rows
+    assert (row["approach"], row["setup"], row["excerpts"]) == ("vector_rag", "hybrid_rerank", 20)
+    assert row["search_cost"] > 0 and row["answer_cost"] > row["search_cost"]
 
 
 def test_run_stops_before_the_limit(tmp_path):

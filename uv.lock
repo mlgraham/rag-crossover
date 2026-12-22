@@ -1580,16 +1580,23 @@ hybrid = [
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "onnxruntime", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
 ]
+vector = [
+    { name = "httpx2" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
 
 [package.metadata]
 requires-dist = [
     { name = "anthropic", specifier = ">=1,<2" },
     { name = "fastembed", marker = "extra == 'hybrid'", specifier = ">=0.5" },
+    { name = "httpx2", marker = "extra == 'vector'", specifier = ">=2" },
     { name = "numpy", marker = "extra == 'hybrid'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'vector'", specifier = ">=1.26" },
     { name = "onnxruntime", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin' and extra == 'hybrid'", specifier = "<1.24" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
 ]
-provides-extras = ["hybrid", "dev"]
+provides-extras = ["hybrid", "vector", "dev"]
 
 [[package]]
 name = "requests"

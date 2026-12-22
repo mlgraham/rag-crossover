@@ -1,11 +1,11 @@
-"""The four ways to answer a question. All share one instruction and one answer format."""
+"""The ways to answer a question. All share one instruction and one answer format."""
 
 from __future__ import annotations
 
 import re
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from rag_crossover.corpus import Document, Question
 from rag_crossover.costs import Usage
@@ -32,6 +32,8 @@ class Answer:
     stop_reason: str
     # Documents the model had in front of it, for telling search misses from reasoning misses.
     seen_ids: tuple[str, ...]
+    # Dollars paid to a search service for this question.
+    search_cost: float = 0.0
 
 
 def finish(reply: Reply, usage: Usage, started: float, steps: int, seen_ids: Sequence[str]) -> Answer:
@@ -64,19 +66,30 @@ class FullPrompt:
 class Retrieval:
     """Search once, then answer from the excerpts found."""
 
-    def __init__(self, model: Model, search: Callable[[str, int], list[Chunk]], excerpts: int) -> None:
+    def __init__(
+        self,
+        model: Model,
+        search: Callable[[str, int], list[Chunk]],
+        excerpts: int,
+        fees: Callable[[], float] = lambda: 0.0,
+    ) -> None:
         self.model = model
         self.search = search
         self.excerpts = excerpts
+        # Running total charged by the search service, if there is one.
+        self.fees = fees
 
     def answer(self, question: Question) -> Answer:
         started = time.monotonic()
+        before = self.fees()
         chunks = self.search(question.text, self.excerpts)
+        search_cost = self.fees() - before
         excerpts = "".join(chunk.render() for chunk in chunks)
         reply = self.model.send(
             INSTRUCTIONS, [{"role": "user", "content": f"{excerpts}\nQuestion: {question.text}"}]
         )
-        return finish(reply, reply.usage, started, 1, [chunk.document_id for chunk in chunks])
+        answer = finish(reply, reply.usage, started, 1, [chunk.document_id for chunk in chunks])
+        return replace(answer, search_cost=search_cost)
 
 
 class AgentSearch:

@@ -1,4 +1,4 @@
-"""Command line: index, plan, run, report, regrade, site."""
+"""Command line: index, plan, recall, run, report, regrade, site."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from rag_crossover.costs import Prices, full_prompt_input_cost, load_prices
 from rag_crossover.planning import estimate
 from rag_crossover.regrade import regrade, with_second_grades
 from rag_crossover.reporting import render, summarize
+from rag_crossover.retrieval import SETUPS
 from rag_crossover.runner import BudgetReached, Ledger, run
 
 DATA = ROOT / "data"
@@ -56,7 +57,33 @@ def command_plan(experiment: Experiment, prices: dict[str, Prices]) -> None:
         print(f"  {size:>10,}: " + ", ".join(cells))
 
 
-def command_run(experiment: Experiment, prices: dict[str, Prices], limit: float) -> None:
+def command_recall(experiment: Experiment, setups: list[str], token_limit: int) -> None:
+    """Compare search setups by the needed documents they find. Uses Voyage, but calls no answering model."""
+    from rag_crossover.retrieval import KeywordIndex, VectorIndex, gold_recall
+    from rag_crossover.voyage import connect
+
+    client = connect(ROOT, token_limit)
+    library = Library(INDEX)
+    builder, groups = prepare(experiment, library)
+    for size in experiment.sizes:
+        scores: dict[str, list[tuple[float, int]]] = {}
+        for group in groups:
+            documents = library.get(builder.collection(group, size))
+            count = sum(bool(question.gold_ids) for question in group.questions)
+            if not count:
+                continue
+            searches = {"keyword": KeywordIndex(documents).search}
+            searches |= {setup: VectorIndex(documents, client, setup).search for setup in setups}
+            for name, search in searches.items():
+                share = gold_recall(search, group.questions, experiment.excerpts)
+                scores.setdefault(name, []).append((share, count))
+        for name, parts in scores.items():
+            share = sum(part * count for part, count in parts) / sum(count for _, count in parts)
+            print(f"{size:>10,}  {name:<14} {share:.1%} of needed documents in {experiment.excerpts} excerpts")
+    print(f"{client.tokens_used():,} Voyage tokens used in all")
+
+
+def command_run(experiment: Experiment, prices: dict[str, Prices], limit: float, token_limit: int) -> None:
     from rag_crossover.models import AnthropicModel
     from rag_crossover.retrieval import local_models
 
@@ -78,9 +105,18 @@ def command_run(experiment: Experiment, prices: dict[str, Prices], limit: float)
         loaded = loaded or local_models()
         return loaded
 
+    client = None
+
+    def voyage_once():
+        nonlocal client
+        from rag_crossover.voyage import connect
+
+        client = client or connect(ROOT, token_limit)
+        return client
+
     judge = AnthropicModel(experiment.judge, "low")
     try:
-        run(experiment, library, builder, groups, model, judge, prices, ledger, models_once)
+        run(experiment, library, builder, groups, model, judge, prices, ledger, models_once, voyage_once)
     except BudgetReached as reached:
         print(f"Stopped: {reached}")
     print(f"{len(ledger.rows)} answers, ${ledger.spent:.2f}")
@@ -154,9 +190,13 @@ def main() -> None:
     plan = commands.add_parser("plan", help="show collections and estimated cost; calls no model")
     execute = commands.add_parser("run", help="call paid models, up to a spending limit")
     execute.add_argument("--max-usd", type=float, required=True, help="stop before spending more than this")
+    recall = commands.add_parser("recall", help="compare search setups; uses Voyage but no answering model")
+    recall.add_argument("--setups", nargs="+", default=list(SETUPS), choices=SETUPS)
+    for command in (execute, recall):
+        command.add_argument("--max-voyage-tokens", type=int, default=150_000_000, help="limit across all runs")
     report = commands.add_parser("report", help="summarize results")
     report.add_argument("--hand-check", type=int, default=0, metavar="N", help="also export N answers to grade blind")
-    for command in (plan, execute):
+    for command in (plan, execute, recall):
         command.add_argument("experiment", type=Path)
     again = commands.add_parser("regrade", help="second grades where approaches disagree; paid")
     again.add_argument("--judge", default="claude-sonnet-5-5")
@@ -185,11 +225,14 @@ def main() -> None:
         command_regrade(experiments, load_prices(experiments[0].prices), arguments.judge, arguments.max_usd)
         return
     experiment = load_experiment(arguments.experiment)
+    if arguments.command == "recall":
+        command_recall(experiment, arguments.setups, arguments.max_voyage_tokens)
+        return
     prices = load_prices(experiment.prices)
     if arguments.command == "plan":
         command_plan(experiment, prices)
     else:
-        command_run(experiment, prices, arguments.max_usd)
+        command_run(experiment, prices, arguments.max_usd, arguments.max_voyage_tokens)
 
 
 if __name__ == "__main__":

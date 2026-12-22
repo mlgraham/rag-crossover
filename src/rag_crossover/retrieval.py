@@ -1,4 +1,4 @@
-"""Keyword search, hybrid search with reranking, and the agent's file tools."""
+"""Keyword, hybrid and hosted vector search, and the agent's file tools."""
 
 from __future__ import annotations
 
@@ -7,13 +7,17 @@ import sqlite3
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from rag_crossover.corpus import Document
+from rag_crossover.corpus import Document, Question
+
+if TYPE_CHECKING:
+    from rag_crossover.voyage import VoyageClient
 
 CHUNK_CHARS = 1_700
 CHUNK_OVERLAP = 200
 CANDIDATES = 50
+SETUPS = ("vector", "vector_rerank", "hybrid_rerank")
 RRF_CONSTANT = 60
 WORD = re.compile(r"\w+")
 
@@ -97,6 +101,44 @@ class HybridIndex:
         scores = self.rerank(query, [chunk.text for chunk in chunks])
         order = sorted(range(len(chunks)), key=lambda place: -scores[place])
         return [chunks[place] for place in order[:limit]]
+
+
+class VectorIndex:
+    """Search with Voyage's embeddings: alone, reranked, or merged with keyword search and reranked."""
+
+    def __init__(self, documents: Sequence[Document], client: VoyageClient, setup: str) -> None:
+        if setup not in SETUPS:
+            raise ValueError(f"unknown setup {setup!r}: use one of {', '.join(SETUPS)}")
+        self.client = client
+        self.setup = setup
+        self.keyword = KeywordIndex(documents) if setup == "hybrid_rerank" else None
+        self.chunks = (
+            self.keyword.chunks if self.keyword else [chunk for document in documents for chunk in split_document(document)]
+        )
+        self.vectors = client.embed_documents([chunk.text for chunk in self.chunks])
+
+    def search(self, query: str, limit: int) -> list[Chunk]:
+        similarities = self.vectors @ self.client.embed_query(query)
+        wanted = limit if self.setup == "vector" else CANDIDATES
+        ranked = [int(position) for position in (-similarities).argsort(kind="stable")[:wanted]]
+        if self.setup == "vector":
+            return [self.chunks[position] for position in ranked]
+        if self.keyword:
+            ranked = merge_rankings([self.keyword.rank(query, CANDIDATES), ranked])[:CANDIDATES]
+        chunks = [self.chunks[position] for position in ranked]
+        scores = self.client.rerank(query, [chunk.text for chunk in chunks])
+        order = sorted(range(len(chunks)), key=lambda place: -scores[place])
+        return [chunks[place] for place in order[:limit]]
+
+
+def gold_recall(search: Callable[[str, int], list[Chunk]], questions: Sequence[Question], limit: int) -> float:
+    """Average share of a question's needed documents among its excerpts. Skips questions that need none."""
+    shares = []
+    for question in questions:
+        if question.gold_ids:
+            found = {chunk.document_id for chunk in search(question.text, limit)}
+            shares.append(len(found & set(question.gold_ids)) / len(set(question.gold_ids)))
+    return sum(shares) / len(shares)
 
 
 def local_models() -> tuple[Embedder, Reranker]:

@@ -51,6 +51,35 @@ hosting a search index is not included, which favors `keyword_rag` and `hybrid_r
 50 questions, one model, three sizes. It checks the harness and replaces the cost guesses. It is too small to settle
 a 3-point difference, so it produces no published claim.
 
+## Vector search test
+
+Added 2026-12-21, after the results above were published and before any run of this test.
+
+**Why:** the 5-million and 50-million-token results only cover keyword RAG. Most of agent search's lead came from questions
+worded differently from the documents, which is where vector search should help most. This test asks whether agent search
+still leads against RAG with a strong hosted embedding model.
+
+- **New approach, `vector_rag`:** one search with Voyage AI's `voyage-4-large` embeddings, then an answer from the 20 best
+  excerpts. Documents are split the same way as for keyword RAG. The instruction, answering model, effort, grader and
+  prices stay the same.
+- **Choosing the setup:** three are compared on the 94 tuning questions at 5 million tokens: vectors alone, vectors
+  reranked by `rerank-3`, and vectors merged with keyword search and then reranked. Reranking picks from the 50 best
+  excerpts. The setup that finds the largest share of needed documents is used at both sizes. If two are within 1 point,
+  the one with fewer steps is used. No answers are generated for this, and it is settled before any test question is
+  searched.
+- **Test:** the same 396 questions and the same collections at 5 million and 50 million tokens. Agent search and keyword
+  RAG are not run again.
+- **Main comparison:** agent search against `vector_rag` at each size, with a two-sided sign test and the decision rule
+  above.
+- **Planned splits:** the 96 semantic questions and the other 300, since that is where the earlier gap was.
+- **Second grades:** Claude Sonnet 5.5 regrades every question where the three approaches got different grades. Both sets of
+  results are reported.
+- **Cost:** embedding the question and reranking count toward the cost per question, at Voyage's list price. Embedding the
+  documents is reported separately, because building an index is left out for every approach.
+- **Limits known in advance:** these runs happen on a later day than the others, which can affect time per answer. The
+  time also includes calls to Voyage over the network.
+- Results are published whichever way they come out.
+
 ## Changes
 
 - 2026-12-16, before any run: collections are sized with a measured 2.46 characters per token. The smallest went from
@@ -71,3 +100,4 @@ a 3-point difference, so it produces no published claim.
 - 2026-12-16, after publishing: the author reviewed a sample of the grades. No grades were changed.
 - 2026-12-16, after publishing: results were split by question type, which was not planned. Most of agent search's lead came from
   the benchmark's "semantic" questions, so the findings now say so and name keyword RAG.
+- 2026-12-21, before any run of it: the vector search test was added.

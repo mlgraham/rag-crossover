@@ -13,6 +13,8 @@ hybrid = [
     # Newer releases have no build for Intel Macs.
     "onnxruntime<1.24; sys_platform == 'darwin' and platform_machine == 'x86_64'",
 ]
+# httpx2 also comes with anthropic.
+vector = ["httpx2>=2", "numpy>=1.26"]
 dev = ["pytest>=8"]
 
 [project.scripts]

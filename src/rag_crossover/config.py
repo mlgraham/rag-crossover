@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-APPROACHES = ("full_prompt", "agent_search", "keyword_rag", "hybrid_rag")
+APPROACHES = ("full_prompt", "agent_search", "keyword_rag", "hybrid_rag", "vector_rag")
 
 
 @dataclass(frozen=True)
@@ -38,6 +38,8 @@ class Experiment:
     assumptions: Assumptions
     # Excerpts given to the model by the two RAG approaches.
     excerpts: int = 20
+    # How `vector_rag` searches: one of retrieval.SETUPS.
+    vector_setup: str = ""
     # Use only questions whose answer needs more than one document.
     multi_document_only: bool = False
 
@@ -50,4 +52,6 @@ def load_experiment(path: Path) -> Experiment:
     unknown = set(raw["approaches"]) - set(APPROACHES)
     if unknown:
         raise ValueError(f"unknown approaches: {sorted(unknown)}")
+    if "vector_rag" in raw["approaches"] and not raw.get("vector_setup"):
+        raise ValueError("vector_rag needs a vector_setup")
     return Experiment(**raw)

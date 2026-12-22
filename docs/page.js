@@ -228,7 +228,7 @@ function drawTable() {
 }
 
 async function start() {
-  data = await (await fetch("data.json")).json();
+  data = await (await fetch("data.json", { cache: "no-cache" })).json();
   const full = cellsFor("full_prompt");
   data.fullPromptOutput = full.reduce((total, cell) => total + cell.mean_output_tokens, 0) / full.length;
   for (const holder of document.querySelectorAll("[data-legend]")) {

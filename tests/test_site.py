@@ -34,6 +34,14 @@ def test_head_to_head_uses_only_shared_questions() -> None:
     assert (result["questions"], result["agent_search_only"], result["keyword_rag_only"]) == (1, 1, 0)
 
 
+def test_export_compares_every_pair_that_was_tested(tmp_path: Path) -> None:
+    rows = [row("agent_search", "a", False), row("keyword_rag", "a", False), row("vector_rag", "a", True)]
+    data = export(rows, [], PRICES, tmp_path)
+    assert data["vector_vs_agent"][0]["vector_rag_only"] == 1
+    assert data["vector_vs_keyword"][0]["vector_rag_only"] == 1
+    assert export(rows[:2], [], PRICES, tmp_path)["vector_vs_agent"] == []
+
+
 def test_export_keeps_both_grades(tmp_path: Path) -> None:
     rows = [row("agent_search", "a", True), row("keyword_rag", "a", False)]
     grades = [{"approach": "agent_search", "size": 10, "question_id": "a", "correct": False}]

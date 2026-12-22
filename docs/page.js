@@ -1,7 +1,7 @@
 "use strict";
 
-const NAMES = { full_prompt: "Full prompt", agent_search: "Agent search", keyword_rag: "Keyword RAG", hybrid_rag: "Hybrid RAG" };
-const SHOWN = ["full_prompt", "agent_search", "keyword_rag"];
+const NAMES = { full_prompt: "Full prompt", agent_search: "Agent search", keyword_rag: "Keyword RAG", vector_rag: "Vector RAG", hybrid_rag: "Hybrid RAG (small models)" };
+const SHOWN = ["full_prompt", "vector_rag", "agent_search", "keyword_rag"];
 const CACHE_SECONDS = { cache_write_5m: 300, cache_write_1h: 3600 };
 const CONTEXT_LIMIT = 1_000_000;
 const byId = (id) => document.getElementById(id);
@@ -94,6 +94,7 @@ function dotChart(id, label, { axis, value, low, high, format, ticks, describe }
     const center = left + band * (column + 0.5);
     element(svg, "text", { x: center, y: height - bottom + 20, "text-anchor": "middle" }, compact(size));
     const present = SHOWN.filter((name) => cellsFor(name).some((cell) => cell.size === size));
+    const amounts = present.map((name) => value(cellsFor(name).find((cell) => cell.size === size)));
     present.forEach((name, index) => {
       const cell = cellsFor(name).find((candidate) => candidate.size === size);
       const x = center + (index - (present.length - 1) / 2) * step;
@@ -101,9 +102,14 @@ function dotChart(id, label, { axis, value, low, high, format, ticks, describe }
       if (low) element(svg, "line", { x1: x, x2: x, y1: y(low(cell)), y2: y(high(cell)), style: `stroke:${color}`, "stroke-width": 2, "stroke-linecap": "round" });
       element(svg, "circle", { cx: x, cy: y(value(cell)), r: 5, style: `fill:${color};stroke:var(--page)`, "stroke-width": 2 });
       if (cell.questions > 100) {
-        const above = index === 0;
+        // The highest is labeled above and the lowest below. In between, only the ranges leave room for a label, and only on wider screens.
+        const above = amounts[index] === Math.max(...amounts);
         const edge = above ? (high || value)(cell) : (low || value)(cell);
-        element(svg, "text", { class: "strong", x, y: y(edge) + (above ? -9 : 20), "text-anchor": "middle" }, format(value(cell)));
+        if (above || (low && band > 50) || amounts[index] === Math.min(...amounts)) {
+          // A label in between sits to the left, clear of the next approach's range.
+          const between = !above && index < present.length - 1 && Boolean(low);
+          element(svg, "text", { class: "strong", x: between ? x + 6 : x, y: y(edge) + (above ? -9 : 20), "text-anchor": between ? "end" : "middle" }, format(value(cell)));
+        }
       }
       const hit = element(svg, "rect", { class: "hit", x: x - Math.max(step, 12) / 2, y: top, width: Math.max(step, 12), height: height - top - bottom });
       tooltip(hit, `${NAMES[name]} at ${compact(size)}\n${describe(cell)}`);
@@ -160,12 +166,15 @@ function drawCalculator() {
   byId("rate-out").textContent = rateText();
   const costs = { agent_search: searchCost("agent_search", size), keyword_rag: searchCost("keyword_rag", size) };
   if (size <= CONTEXT_LIMIT) costs.full_prompt = fullPromptCost(size, rate);
+  // Vector RAG was only tested from 5M up, so it isn't guessed at below that.
+  const strong = size >= cellsFor("vector_rag")[0].size * 0.99;
+  if (strong) costs.vector_rag = searchCost("vector_rag", size);
   const ranked = Object.keys(costs).sort((one, other) => costs[one] - costs[other]);
   const limit = breakEven(rate);
   let verdict;
   if (ranked[0] === "full_prompt") verdict = `Skip search. A full prompt is cheapest up to about ${compact(Number(limit.toPrecision(2)))} tokens at this pace.`;
-  else if (ranked[0] === "agent_search") verdict = size > 3e6 ? "Agent search is cheapest here, and it was more accurate than keyword RAG at 5M." : "Agent search is cheapest here.";
-  else verdict = "Keyword RAG is cheapest here, but it got fewer answers right than agent search at 5M and 50M.";
+  else if (ranked[0] === "agent_search") verdict = strong ? "Agent search is cheapest here, but only just. Vector RAG was about twice as fast at 5M." : "Agent search is cheapest here.";
+  else verdict = strong ? "Keyword RAG is cheapest here, but only just. Vector RAG got far more answers right." : "Keyword RAG is cheapest here.";
   byId("verdict").textContent = verdict;
   const widest = Math.max(...Object.values(costs));
   byId("bars").replaceChildren(...ranked.map((name) => {

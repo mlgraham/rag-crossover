@@ -164,7 +164,7 @@
    "accuracy": 0.9242424242424242,
    "accuracy_low": 0.8939111603349736,
    "accuracy_high": 0.9464216114426501,
-   "correct_second_grader": 369,
+   "correct_second_grader": 370,
    "cost_usd": 0.031763775,
    "median_seconds": 8.43,
    "mean_output_tokens": 835.9090909090909
@@ -183,6 +183,19 @@
    "mean_output_tokens": 468.469696969697
   },
   {
+   "size": 5000000,
+   "approach": "vector_rag",
+   "questions": 396,
+   "correct": 379,
+   "accuracy": 0.9570707070707071,
+   "accuracy_low": 0.9323314206846322,
+   "accuracy_high": 0.9730271012900698,
+   "correct_second_grader": 378,
+   "cost_usd": 0.034069381843434346,
+   "median_seconds": 4.205,
+   "mean_output_tokens": 497.949494949495
+  },
+  {
    "size": 50000000,
    "approach": "agent_search",
    "questions": 396,
@@ -190,7 +203,7 @@
    "accuracy": 0.8762626262626263,
    "accuracy_low": 0.8401697504035123,
    "accuracy_high": 0.9051253864706899,
-   "correct_second_grader": 347,
+   "correct_second_grader": 348,
    "cost_usd": 0.044525858585858585,
    "median_seconds": 16.575,
    "mean_output_tokens": 1031.7777777777778
@@ -203,10 +216,23 @@
    "accuracy": 0.8055555555555556,
    "accuracy_low": 0.7637155364279815,
    "accuracy_high": 0.8415241384832833,
-   "correct_second_grader": 320,
+   "correct_second_grader": 321,
    "cost_usd": 0.03313419191919192,
    "median_seconds": 4.029999999999999,
    "mean_output_tokens": 512.7121212121212
+  },
+  {
+   "size": 50000000,
+   "approach": "vector_rag",
+   "questions": 396,
+   "correct": 358,
+   "accuracy": 0.9040404040404041,
+   "accuracy_low": 0.871028417885069,
+   "accuracy_high": 0.92928850761743,
+   "correct_second_grader": 359,
+   "cost_usd": 0.03441855532828283,
+   "median_seconds": 4.8,
+   "mean_output_tokens": 527.0833333333334
   }
  ],
  "prices": {
@@ -254,20 +280,84 @@
    "p_value": 0.0015162236642818612
   }
  ],
- "agent_vs_keyword_second_grader": [
+ "vector_vs_agent": [
   {
    "size": 5000000,
    "questions": 396,
-   "agent_search_only": 33,
-   "keyword_rag_only": 12,
-   "p_value": 0.0024589003220967243
+   "vector_rag_only": 25,
+   "agent_search_only": 12,
+   "p_value": 0.04703102743951604
   },
   {
    "size": 50000000,
    "questions": 396,
-   "agent_search_only": 47,
-   "keyword_rag_only": 20,
-   "p_value": 0.0013071686857636005
+   "vector_rag_only": 29,
+   "agent_search_only": 18,
+   "p_value": 0.14386508844054902
+  }
+ ],
+ "vector_vs_keyword": [
+  {
+   "size": 5000000,
+   "questions": 396,
+   "vector_rag_only": 37,
+   "keyword_rag_only": 5,
+   "p_value": 4.4337048166198656e-07
+  },
+  {
+   "size": 50000000,
+   "questions": 396,
+   "vector_rag_only": 45,
+   "keyword_rag_only": 6,
+   "p_value": 1.8323628836469652e-08
+  }
+ ],
+ "agent_vs_keyword_second_grader": [
+  {
+   "size": 5000000,
+   "questions": 396,
+   "agent_search_only": 34,
+   "keyword_rag_only": 12,
+   "p_value": 0.0016414913408482334
+  },
+  {
+   "size": 50000000,
+   "questions": 396,
+   "agent_search_only": 48,
+   "keyword_rag_only": 21,
+   "p_value": 0.0015503169494868645
+  }
+ ],
+ "vector_vs_agent_second_grader": [
+  {
+   "size": 5000000,
+   "questions": 396,
+   "vector_rag_only": 19,
+   "agent_search_only": 11,
+   "p_value": 0.20048842206597328
+  },
+  {
+   "size": 50000000,
+   "questions": 396,
+   "vector_rag_only": 27,
+   "agent_search_only": 16,
+   "p_value": 0.12628947438543037
+  }
+ ],
+ "vector_vs_keyword_second_grader": [
+  {
+   "size": 5000000,
+   "questions": 396,
+   "vector_rag_only": 33,
+   "keyword_rag_only": 3,
+   "p_value": 2.2721360437572002e-07
+  },
+  {
+   "size": 50000000,
+   "questions": 396,
+   "vector_rag_only": 41,
+   "keyword_rag_only": 3,
+   "p_value": 1.6183321349672042e-09
   }
  ]
 }

@@ -179,7 +179,7 @@ def command_site(folders: list[Path], prices: dict[str, Prices]) -> None:
         ]
 
     data = export(read("results.jsonl"), read("regrades.jsonl"), prices["claude-sonnet-5-5"], ROOT / "docs")
-    print(json.dumps(data["agent_vs_keyword"], indent=1))
+    print(json.dumps({name: rows for name, rows in data.items() if "_vs_" in name}, indent=1))
 
 
 def main() -> None:

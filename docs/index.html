@@ -12,20 +12,21 @@
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://mlgraham.com/rag-crossover/">
-<link rel="stylesheet" href="style.css?v=6fd359f4">
+<link rel="stylesheet" href="style.css?v=ad68f218">
 </head>
 <body>
 <div class="wrap">
 <header>
   <p class="byline"><a href="https://mlgraham.com">Michael Graham</a>, December 2026</p>
   <h1>When is RAG worth it?</h1>
-  <p class="intro">At a bigger scale than you might think. In my tests, letting the model search for itself got more questions right than RAG with keyword search, at 5 million and 50 million tokens of synthetic company documents.</p>
+  <p class="intro">At millions of tokens, if the search is good. In my tests on 5 million and 50 million tokens of synthetic company documents, RAG with strong vector search was at least as accurate as letting the model search for itself, and answered in half the time or less.</p>
   <ul class="answers">
     <li><strong>Small collections:</strong> if questions come often, skip search and put everything in the prompt. At 5 an hour, that's cheapest up to about 140,000 tokens, or 280 pages. If they're rare, let the model search.</li>
-    <li><strong>Larger ones, up to about 5 million tokens:</strong> let the model search. It cost no more than keyword RAG, and at 5 million it got 92% right to RAG's 88%.</li>
-    <li><strong>Around 50 million:</strong> keyword RAG cost about a quarter less and answered in 4 seconds instead of 17, but got 81% right to agent search's 88%.</li>
+    <li><strong>Around 5 million tokens:</strong> either works. Vector RAG got 96% right and agent search 92%, which is too close to call. They cost about the same per question. RAG answered in 4 seconds instead of 8, but agent search needs no index.</li>
+    <li><strong>Around 50 million:</strong> use vector RAG. It got 90% right to agent search's 88%, also too close to call, but it cost about a quarter less and answered in 5 seconds instead of 17.</li>
   </ul>
-  <p>Most of agent search's lead came from questions worded differently from the documents. On the rest, the two were about even. So keyword RAG is worth it at large scale when speed or cost matters most, especially if people ask in the same words the documents use.</p>
+  <p>The quality of the search matters more than the choice between the two. RAG with keyword search alone got 88% and 81% right, and cost about as much as vector RAG.</p>
+  <p class="note">Updated December 21, 2026. The first version of this page only tested keyword RAG at these sizes, and said agent search was more accurate. Against vector RAG, that lead is gone.</p>
 </header>
 <main>
   <section>
@@ -33,8 +34,8 @@
     <p>Share of questions answered correctly, by how much text there was to search.</p>
     <div class="legend" data-legend></div>
     <div class="chart" id="accuracy"></div>
-    <p>The gap is mostly about wording. On the 96 questions written to share few words with the documents, agent search got 92% right to keyword RAG's 73% at 5M, and 85% to 61% at 50M. On the other 300, they were about even: 278 and 277 right at 5M, 265 and 260 at 50M.</p>
-    <p>That's a known weak spot of keyword search. RAG with strong vector search might close much of the gap, but I haven't tested that at these sizes.</p>
+    <p>Keyword search struggles when a question and the documents use different words. On the 96 questions written that way, keyword RAG got 73% right at 5M and 61% at 50M. Vector RAG got 98% and 85%, and agent search 92% and 85%.</p>
+    <p>Vector RAG beat keyword RAG clearly at both sizes. Its lead over agent search is small: where only one of them was right, it was vector RAG 25 to 12 times at 5M and 29 to 18 at 50M. After a second model checked the grades, that became 19 to 11 and 27 to 16, and neither is a statistically clear win.</p>
     <p class="note">The chart starts at 70%. Lines show the 95% range. Sizes up to 500K used 50 questions, which is too few to separate the approaches. 5M and 50M used 396. A full prompt can't hold 5M tokens.</p>
   </section>
 
@@ -63,7 +64,7 @@
 
   <section>
     <h2>Time to answer</h2>
-    <p>Median seconds. Part of agent search's wait at 50M is my simple search tool, which scans every document.</p>
+    <p>Median seconds. Vector RAG's time includes calling the search service. Part of agent search's wait at 50M is my simple search tool, which scans every document.</p>
     <div class="legend" data-legend></div>
     <div class="chart" id="seconds"></div>
   </section>
@@ -73,20 +74,21 @@
     <dl>
       <dt>Full prompt</dt><dd>Every document goes in the prompt and is cached between questions.</dd>
       <dt>Agent search</dt><dd>The model searches and reads documents until it can answer, in up to 20 steps.</dd>
+      <dt>Vector RAG</dt><dd>One search that merges Voyage AI's voyage-4-large embeddings with keyword search and reranks the results with rerank-3, then an answer from the 20 best excerpts.</dd>
       <dt>Keyword RAG</dt><dd>One keyword search, then an answer from the 20 best excerpts.</dd>
     </dl>
-    <p>I also tried RAG with vector search and reranking. With the small open models I used, it found no more of the needed documents than keyword search on practice questions, so I left it out of the larger tests.</p>
+    <p>I picked that vector setup on 94 practice questions. Merging and reranking mattered: at 50M, vectors alone found 87% of the needed documents, less than keyword search's 89%, and the full setup found 96%. An earlier try with small open models did no better than keyword search.</p>
   </section>
 
   <section>
     <h2>Limits</h2>
     <ul>
-      <li>An AI model did the grading, and I reviewed a sample of the grades. A second model regraded every 5M and 50M question where the two approaches got different grades, and agent search still led at both sizes.</li>
+      <li>An AI model did the grading, and I reviewed a sample of the grades. A second model regraded every 5M and 50M question where the approaches got different grades. The order stayed the same at both sizes.</li>
       <li>The documents are synthetic. Real ones are messier.</li>
       <li>One model answered every question: Claude Sonnet 5.5. Others may differ.</li>
-      <li>The 5M and 50M results are for keyword RAG only. A stronger RAG setup could do better.</li>
-      <li>Costs leave out building and hosting a search index, which favors RAG.</li>
-      <li>I tuned RAG on separate practice questions. I didn't tune agent search.</li>
+      <li>Costs leave out building and hosting a search index, which favors RAG. Embedding the 50M collection would cost under $5 at Voyage's list price.</li>
+      <li>I tuned RAG on separate practice questions. I didn't tune agent search, and its search tool only matches text. A better one could help it.</li>
+      <li>I added vector RAG five days after the other tests, knowing their results. Its setup and the comparison were published before it ran.</li>
     </ul>
   </section>
 
@@ -103,6 +105,6 @@
 </main>
 </div>
 <div id="tip" role="status" hidden></div>
-<script src="page.js?v=b3ef5a30"></script>
+<script src="page.js?v=6a7ceef5"></script>
 </body>
 </html>

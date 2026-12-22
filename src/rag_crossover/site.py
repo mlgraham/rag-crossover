@@ -17,6 +17,11 @@ from rag_crossover.regrade import key_of
 
 Row = dict[str, Any]
 Z_95 = 1.96
+PAIRS = {
+    "agent_vs_keyword": ("agent_search", "keyword_rag"),
+    "vector_vs_agent": ("vector_rag", "agent_search"),
+    "vector_vs_keyword": ("vector_rag", "keyword_rag"),
+}
 ANSWER_FIELDS = (
     "approach", "size", "question_id", "question_type", "correct", "second_grade", "completeness",
     "answer_cost_usd", "seconds", "steps", "input_tokens", "cache_write_tokens", "cache_read_tokens",
@@ -74,6 +79,18 @@ def head_to_head(rows: Sequence[Row], size: int, first: str, second: str) -> dic
     }
 
 
+def comparisons(rows: Sequence[Row], sizes: Sequence[int], suffix: str = "") -> dict[str, list[dict[str, Any]]]:
+    """Every pair of approaches, at each size where both were tested."""
+    tested = {(row["size"], row["approach"]) for row in rows}
+    return {
+        name + suffix: [
+            head_to_head(rows, size, first, second)
+            for size in sizes if (size, first) in tested and (size, second) in tested
+        ]
+        for name, (first, second) in PAIRS.items()
+    }
+
+
 def write_csv(path: Path, fields: Sequence[str], rows: Sequence[dict[str, Any]]) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fields)
@@ -91,11 +108,8 @@ def export(rows: Sequence[Row], grades: Sequence[Row], prices: Prices, folder: P
     data = {
         "cells": summary,
         "prices": asdict(prices),
-        "agent_vs_keyword": [head_to_head(rows, size, "agent_search", "keyword_rag") for size in sizes],
-        "agent_vs_keyword_second_grader": [
-            head_to_head(replaced, size, "agent_search", "keyword_rag")
-            for size in sizes if any(saved["size"] == size for saved in grades)
-        ],
+        **comparisons(rows, sizes),
+        **comparisons(replaced, [size for size in sizes if any(saved["size"] == size for saved in grades)], "_second_grader"),
     }
     (folder / "data.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
     write_csv(folder / "summary.csv", list(summary[0]), summary)

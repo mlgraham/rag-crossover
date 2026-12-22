@@ -1,8 +1,8 @@
 :root { color-scheme: light dark; --page: #fbfbf8; --ink: #1b2420; --soft: #56625c; --line: #d5dad5; --link: #0b6148;
-  --full_prompt: #257de0; --keyword_rag: #f47230; --agent_search: #00b894; }
+  --full_prompt: #257de0; --keyword_rag: #f47230; --agent_search: #00b894; --vector_rag: #b04fb8; }
 @media (prefers-color-scheme: dark) {
   :root { --page: #131816; --ink: #e8ece8; --soft: #a0aca5; --line: #303935; --link: #7fd0b0;
-    --full_prompt: #338ced; --keyword_rag: #e76624; --agent_search: #00a888; }
+    --full_prompt: #338ced; --keyword_rag: #e76624; --agent_search: #00a888; --vector_rag: #b070dc; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -24,7 +24,7 @@ dt { font-weight: 600; } dd { margin: 0 0 0.6rem; }
 .chart { position: relative; margin: 0.5rem 0 0.75rem; }
 svg { display: block; width: 100%; overflow: visible; }
 svg text { fill: var(--soft); font-size: 13px; font-family: inherit; }
-svg text.strong { fill: var(--ink); font-weight: 600; }
+svg text.strong { fill: var(--ink); font-weight: 600; paint-order: stroke; stroke: var(--page); stroke-width: 3px; }
 .grid { stroke: var(--line); stroke-width: 1; }
 .hit { fill: transparent; cursor: default; }
 .controls { border-block: 1px solid var(--line); padding: 1rem 0; margin-bottom: 1rem; }

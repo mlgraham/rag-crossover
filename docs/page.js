@@ -70,16 +70,21 @@ function canvas(id, height, label) {
   return [element(holder, "svg", { viewBox: `0 0 ${width} ${height}`, height, role: "group", "aria-label": label }), width];
 }
 
+// The y-axis title, turned to read upward and centered beside the plot.
+function axisTitle(svg, text, top, plotHeight) {
+  element(svg, "text", { transform: `translate(12 ${top + plotHeight / 2}) rotate(-90)`, "text-anchor": "middle" }, text);
+}
+
 // One dot per approach at each size, side by side so the ranges don't overlap.
 function dotChart(id, label, { axis, value, low, high, format, ticks, describe }) {
-  const height = 288, top = 40, bottom = 48, left = 44;
+  const height = 270, top = 22, bottom = 48, left = 62;
   const [svg, width] = canvas(id, height, label);
   const sizes = [...new Set(data.cells.map((cell) => cell.size))];
   const [minimum, maximum] = [ticks[0], ticks.at(-1)];
   const y = (amount) => height - bottom - ((amount - minimum) / (maximum - minimum)) * (height - bottom - top);
   const band = (width - left) / sizes.length;
   const step = Math.min(18, band / 3.6);
-  element(svg, "text", { x: 0, y: 14 }, axis);
+  axisTitle(svg, axis, top, height - top - bottom);
   for (const tick of ticks) {
     element(svg, "line", { class: "grid", x1: left, x2: width, y1: y(tick), y2: y(tick) });
     element(svg, "text", { x: left - 8, y: y(tick) + 4, "text-anchor": "end" }, format(tick));
@@ -119,11 +124,11 @@ function breakEven(perHour) {
 }
 
 function drawBoundary() {
-  const height = 306, top = 34, bottom = 48, left = 44;
+  const height = 290, top = 18, bottom = 48, left = 62;
   const [svg, width] = canvas("boundary", height, "Which is cheaper, by document size and questions per hour");
   const x = (tokens) => left + ((Math.log10(tokens) - 4) / 2) * (width - left - 8);
   const y = (perHour) => height - bottom - ((Math.log10(perHour) + 1) / 3) * (height - top - bottom);
-  element(svg, "text", { x: 0, y: 14 }, "Questions per hour");
+  axisTitle(svg, "Questions per hour", top, height - top - bottom);
   for (const tick of [0.1, 1, 10, 100]) {
     element(svg, "line", { class: "grid", x1: left, x2: width, y1: y(tick), y2: y(tick) });
     element(svg, "text", { x: left - 8, y: y(tick) + 4, "text-anchor": "end" }, String(tick));
@@ -193,13 +198,13 @@ function drawCost() {
 
 function drawStatic() {
   dotChart("accuracy", "Share correct by size", {
-    axis: "Questions answered right (axis starts at 70%)",
+    axis: "Questions answered right",
     value: (cell) => cell.accuracy, low: (cell) => cell.accuracy_low, high: (cell) => cell.accuracy_high,
     format: percent, ticks: [0.7, 0.8, 0.9, 1],
     describe: (cell) => `${cell.correct} of ${cell.questions} right\n95% range: ${percent(cell.accuracy_low)} to ${percent(cell.accuracy_high)}`,
   });
   dotChart("seconds", "Median seconds by size", {
-    axis: "Median time to answer, in seconds",
+    axis: "Median time to answer",
     value: (cell) => cell.median_seconds, format: (seconds) => `${Math.round(seconds)}s`, ticks: [0, 5, 10, 15, 20],
     describe: (cell) => `${cell.median_seconds.toFixed(1)} seconds (median)`,
   });

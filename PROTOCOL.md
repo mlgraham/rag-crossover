@@ -72,6 +72,8 @@ still leads against RAG with a strong hosted embedding model.
   - **Added after seeing that result:** those scores are too close to 100% to separate the setups, and reranking could
     matter more in a larger collection. The same comparison is run on the same 94 tuning questions at 50 million tokens.
     Its winner, under the same 1-point rule, is used at both sizes, whichever setup that is.
+  - **Result at 50 million, 2026-12-21:** keyword search 89.4%, vectors alone 87.0%, vectors with reranking 94.0% and
+    vectors merged with keywords and reranked 95.7%. The last one wins by more than 1 point and is used at both sizes.
 - **Test:** the same 396 questions and the same collections at 5 million and 50 million tokens. Agent search and keyword
   RAG are not run again.
 - **Main comparison:** agent search against `vector_rag` at each size, with a two-sided sign test and the decision rule

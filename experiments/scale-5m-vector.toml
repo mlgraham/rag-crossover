@@ -11,7 +11,7 @@ effort = "medium"
 prices = "2026-12-16"
 max_gold_share = 0.5
 excerpts = 20
-vector_setup = "undecided"  # set after `recall` picks one; runs are refused until then
+vector_setup = "hybrid_rerank"  # picked by `recall` on 2026-12-21; see PROTOCOL.md
 
 # Planning guesses, used only for the cost estimate. Replace with measured values after the pilot.
 [assumptions]
